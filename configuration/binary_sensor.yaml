@@ -1,0 +1,16 @@
+template:
+  - binary_sensor:
+      - name: "Batteries Low"
+        unique_id: batteries_low
+        device_class: battery
+        state: >
+          {% set low_batteries = states.sensor
+            | selectattr('attributes.device_class', 'defined')
+            | selectattr('attributes.device_class', 'eq', 'battery')
+            | map(attribute='entity_id')
+            | map('states')
+            | select('is_number')
+            | map('float')
+            | select('lt', 5)
+            | list %}
+          {{ low_batteries | count > 0 }}

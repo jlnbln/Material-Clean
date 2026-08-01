@@ -1,0 +1,11 @@
+alarm_card:
+  name: Alarm Card
+  icon: mdi:security
+
+debug_material_clean:
+  name: Debug Material Clean
+  icon: mdi:view-dashboard-edit
+
+mc_navigationbar:
+  name: MC Navigationbar
+  icon: mdi:menu

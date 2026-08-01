@@ -1,0 +1,18 @@
+template:
+  - sensor:
+      - name: "Lights On Count"
+        unique_id: lights_on_count
+        icon: mdi:lightbulb-group
+        state: >
+          {{ states.light
+             | selectattr('state', 'eq', 'on')
+             | list | count }}
+
+      - name: "Windows Open Count"
+        unique_id: windows_open_count
+        icon: mdi:window-open
+        state: >
+          {{ states.binary_sensor
+             | selectattr('attributes.device_class', 'eq', 'window')
+             | selectattr('state', 'eq', 'on')
+             | list | count }}

@@ -1,0 +1,63 @@
+template:
+  - sensor:
+      - name: "Security Score"
+        unique_id: security_score
+        unit_of_measurement: "%"
+        icon: mdi:shield-home
+        state: >
+          {% set alarm_panels = states.alarm_control_panel | list %}
+          {% set windows = states.binary_sensor | selectattr('attributes.device_class', 'eq', 'window') | list %}
+          {% set locks = states.lock | list %}
+          {% set cameras = states.camera | list %}
+    
+          {# Alarms: armed_away, armed_home, armed_night, etc. count as armed #}
+          {% if alarm_panels | count > 0 %}
+            {% set armed_count = alarm_panels | selectattr('state', 'in', ['armed_away', 'armed_home', 'armed_night', 'armed_vacation', 'armed_custom_bypass']) | list | count %}
+            {% set alarm_score = (armed_count / alarm_panels | count) * 25 %}
+          {% else %}
+            {% set alarm_score = 25 %}
+          {% endif %}
+    
+          {# Windows: closed = off for binary_sensor #}
+          {% if windows | count > 0 %}
+            {% set closed_count = windows | selectattr('state', 'eq', 'off') | list | count %}
+            {% set window_score = (closed_count / windows | count) * 25 %}
+          {% else %}
+            {% set window_score = 25 %}
+          {% endif %}
+    
+          {# Locks #}
+          {% if locks | count > 0 %}
+            {% set locked_count = locks | selectattr('state', 'eq', 'locked') | list | count %}
+            {% set lock_score = (locked_count / locks | count) * 25 %}
+          {% else %}
+            {% set lock_score = 25 %}
+          {% endif %}
+    
+          {# Cameras: unavailable or unknown = bad #}
+          {% if cameras | count > 0 %}
+            {% set ok_count = cameras | rejectattr('state', 'in', ['unavailable', 'unknown']) | list | count %}
+            {% set camera_score = (ok_count / cameras | count) * 25 %}
+          {% else %}
+            {% set camera_score = 25 %}
+          {% endif %}
+    
+          {{ (alarm_score + window_score + lock_score + camera_score) | round(0) | int }}
+    
+        attributes:
+          alarm_score: >
+            {% set panels = states.alarm_control_panel | list %}
+            {% set armed = panels | selectattr('state', 'in', ['armed_away', 'armed_home', 'armed_night', 'armed_vacation', 'armed_custom_bypass']) | list | count %}
+            {{ armed }}/{{ panels | count }} armed
+          window_score: >
+            {% set windows = states.binary_sensor | selectattr('attributes.device_class', 'eq', 'window') | list %}
+            {% set closed = windows | selectattr('state', 'eq', 'off') | list | count %}
+            {{ closed }}/{{ windows | count }} closed
+          lock_score: >
+            {% set locks = states.lock | list %}
+            {% set locked = locks | selectattr('state', 'eq', 'locked') | list | count %}
+            {{ locked }}/{{ locks | count }} locked
+          camera_score: >
+            {% set cameras = states.camera | list %}
+            {% set ok = cameras | rejectattr('state', 'in', ['unavailable', 'unknown']) | list | count %}
+            {{ ok }}/{{ cameras | count }} online

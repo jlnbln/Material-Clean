@@ -1,0 +1,7 @@
+climate_switcher:
+  name: Climate Switcher
+  options:
+    - Auto
+    - Heat
+    - "Off"
+  icon: mdi:thermostat

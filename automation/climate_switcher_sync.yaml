@@ -1,0 +1,35 @@
+- id: climate_switcher_to_climate
+  alias: "Climate Switcher → Climate"
+  description: "Syncs input_select.climate_switcher to climate.your_entity"
+  trigger:
+    - platform: state
+      entity_id: input_select.climate_switcher
+  condition:
+    - condition: template
+      value_template: >
+        {{ trigger.to_state.state != trigger.from_state.state }}
+  action:
+    - service: climate.set_hvac_mode
+      target:
+        entity_id: climate.your_entity
+      data:
+        hvac_mode: "{{ trigger.to_state.state | lower }}"
+
+- id: climate_to_climate_switcher
+  alias: "Climate → Climate Switcher"
+  description: "Syncs climate.your_entity back to input_select.climate_switcher"
+  trigger:
+    - platform: state
+      entity_id: climate.your_entity
+      attribute: hvac_mode
+  condition:
+    - condition: template
+      value_template: >
+        {{ trigger.to_state.attributes.hvac_mode | capitalize !=
+           states('input_select.climate_switcher') }}
+  action:
+    - service: input_select.select_option
+      target:
+        entity_id: input_select.climate_switcher
+      data:
+        option: "{{ trigger.to_state.attributes.hvac_mode | capitalize }}"
